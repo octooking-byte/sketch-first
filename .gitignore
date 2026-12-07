@@ -1,0 +1,9 @@
+# Files you make while using the skill stay out of git
+/*.html
+!/틀_화면흐름.html
+/*.png
+/*.gif
+/자료*.js
+node_modules/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,34 @@
+name: Bug report
+description: A sketch drew wrong, or a command failed.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you expected, and what you got instead. A screenshot helps.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What you ran
+      description: The command or what you asked Claude, and the data file or a small part of it.
+      render: js
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      options:
+        - Claude desktop app chat
+        - Terminal, 뽑기.js
+        - Terminal, 눌러찍기.mjs
+    validations:
+      required: true
+  - type: input
+    id: node
+    attributes:
+      label: Node.js version
+      description: Output of `node --version`, if you used the terminal.

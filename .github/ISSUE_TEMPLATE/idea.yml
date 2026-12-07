@@ -1,0 +1,16 @@
+name: Idea
+description: A new built-in part, option or change.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What you want to sketch
+      description: The screen or flow you could not draw well today.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: How the sketch or the data could look.

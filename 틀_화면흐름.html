@@ -1,0 +1,79 @@
+<h2 class="sr-only">화면 흐름 짜임: 화면 축소판을 큰길 순서대로 놓고 누르는 단추에서 번호 화살표로 연결한다</h2>
+<div id="zf"></div>
+<script>
+const D={kind:"phone",name:"동네 책방",sideCap:"첫 화면 바로가기로 가는 곳",screens:[
+ {n:"첫 화면",b:[{k:"photo",t:"넘기는 첫 칸",h:108},{k:"btn",t:"책 추천 시작",go:1},{k:"circles",n:3,t:"바로가기"},{k:"row",n:3}]},
+ {n:"취향 고르기",b:[{k:"label",t:"추천 범위 고르기"},{k:"pick",items:["인기순","상 받은 책"],on:0},{k:"btn",t:"책 추천 시작",go:1}]},
+ {n:"추천 × 5권",b:[{k:"dots",n:5},{k:"photo",t:"표지 사진",h:92},{k:"info",t:"안내 칸"},{k:"pair",a:"넘기기",b:"담기",go:1},{k:"fan",t:"담은 책"}]},
+ {n:"결과",note:"다시 추천은 처음으로 돌아감",b:[{k:"bars",c:1},{k:"fan",big:1,t:"담은 책"},{k:"btn",t:"읽고 싶은 책 보기",go:1},{k:"btn",t:"다시 추천",line:1}]},
+ {n:"읽고 싶은 책",b:[{k:"grid",c:2,r:2,h:116,heart:1}]},
+ {n:"책 목록",side:1,b:[{k:"tabs",n:3,on:0},{k:"rows",n:4}]},
+ {n:"내 근처",side:1,b:[{k:"map",h:60},{k:"rows",n:2}]}]};
+const U={tap:"누르는 순서",chg:"이번에 바뀐 칸",prev:"이전",next:"다음",long:"설명이 없거나 한 문장 40자를 넘음: ",step:"단계",flow:" 화면 흐름",
+ dStep:"단계마다 하나씩 바뀌는 화면을 차례로 놓았다",dAlt:"서로 다른 안을 나란히 놓았다",dFlow:"화면 축소판을 큰길 순서대로 놓고 누르는 단추에서 번호 화살표로 연결했다",...D.ui};// 그림에 보이거나 읽히는 글, 다른 말로는 D.ui
+const R="#b3121e",RL="#fbe9ea",PH="#e6e3dd",B1="#d6d3cc",B2="#ebe9e4",LN="#d3d1c7",MU="#5f5e5a",INK="var(--text-primary,#2c2c2a)",INKB="#2c2c2a";
+// 장 크기는 그대로 두고, 그림 칸의 실제 폭을 재서 한 줄에 들어가는 만큼 장을 놓는다(대화창은 가로로 넓다). 칸 폭을 못 재면 D.width, 없으면 880
+if(D.step)D.alt=1;// 단계 넘기기(step:1)도 차례 화살표 없이 장을 놓고, 그림 창에서는 한 장씩 넘긴다
+const AW=document.getElementById("zf").clientWidth||D.width||880,DK=D.kind==="desk",K=DK?{W:296,base:272}:{W:168,base:144},X0=8,GX=56,Y0=20,RG=72,PAD=12,SC=(K.W-2*PAD)/K.base;// base: 자료의 h 값을 정한 장 안쪽 폭
+K.cols=Math.max(1,Math.min(D.screens.filter(s=>!s.side).length+(D.screens.some(s=>s.side)?1:0),Math.floor((AW-2*X0+GX)/(K.W+GX))));const VW=2*X0+K.cols*K.W+(K.cols-1)*GX;
+const tw=s=>[...s].reduce((a,c)=>a+(c>"ㄱ"?11:7),0);
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");// 자료 글의 < & "가 그림 태그를 깨지 않게
+const T=(x,y,s,o={})=>{let z=o.z||12,fit="";if(o.m){const e=tw(String(s))*z/12;if(e>o.m){z=Math.max(9,Math.floor(z*o.m/e));if(tw(String(s))*z/12>o.m)fit=` textLength="${o.m}" lengthAdjust="spacingAndGlyphs"`}}return`<text x="${x}" y="${y}"${fit} dominant-baseline="central" text-anchor="${o.a||"start"}" style="font-family:var(--font-sans,'Malgun Gothic','Apple SD Gothic Neo',sans-serif);font-size:${z}px;font-weight:${o.b?500:400};fill:${o.f||MU}">${esc(s)}</text>`};
+const RC=(x,y,w,h,f,r=6,s)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"${s?` stroke="${s}" stroke-width="0.75"`:""}/>`;
+let goY=null;
+const B={
+ photo:(b,x,y,w)=>{const h=b.h||96;return[RC(x,y,w,h,PH,10)+(b.t?T(x+w/2,y+h/2,b.t,{a:"middle"}):""),h]},
+ box:(b,x,y,w)=>{const h=b.h||40;let s=RC(x,y,w,h,b.on?RL:"#fff",8,b.on?R:LN)+T(x+10,h>40?y+16:y+h/2,b.t,{f:b.on?"#8a0e17":MU,b:b.on,m:w-20-(b.press?tw(b.press)+24:0)});if(b.press){const pw=tw(b.press)+16;goY=y+h/2;s+=RC(x+w-pw-5,y+h/2-10,pw,20,R,10)+T(x+w-pw/2-5,y+h/2,b.press,{a:"middle",f:"#fff",b:1,z:11})}return[s,h]},
+ btn:(b,x,y,w)=>{const h=32;if(b.go)goY=y+h/2;const f=b.line||b.ghost?"#fff":R,st=b.line?R:b.ghost?LN:null,c=b.line?R:b.ghost?MU:"#fff";return[RC(x,y,w,h,f,16,st)+T(x+w/2,y+h/2,b.t,{a:"middle",f:c,b:!b.line&&!b.ghost,z:13,m:w-16}),h]},
+ pair:(b,x,y,w)=>{const h=30,g=8,hw=(w-g)/2;if(b.go)goY=y+h/2;return[RC(x,y,hw,h,"#fff",15,LN)+T(x+hw/2,y+h/2,b.a,{a:"middle",m:hw-10})+RC(x+hw+g,y,hw,h,R,15)+T(x+hw*1.5+g,y+h/2,b.b,{a:"middle",f:"#fff",b:1,m:hw-10}),h]},
+ label:(b,x,y,w)=>[T(x,y+8,b.t,{m:w}),16],
+ pick:(b,x,y,w)=>{let s="";b.items.forEach((t,i)=>{const yy=y+i*44,on=i===b.on;s+=RC(x,yy,w,36,on?RL:"#fff",10,on?R:LN)+T(x+14,yy+18,t,{f:on?"#8a0e17":MU,b:on,z:13,m:w-(on?44:24)})+(on?`<circle cx="${x+w-18}" cy="${yy+18}" r="8" fill="${R}"/><path d="M${x+w-22} ${yy+18}l3 3 5-5" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>`:"")});return[s,b.items.length*44-8]},
+ grid:(b,x,y,w)=>{const c=b.c||2,r=b.r||2,g=8,cw=(w-g*(c-1))/c,ch=b.h||120;let s="";for(let i=0;i<r;i++)for(let j=0;j<c;j++){const xx=x+j*(cw+g),yy=y+i*(ch+g);s+=RC(xx,yy,cw,ch,"#fff",8,"#e3e0da")+RC(xx+4,yy+4,cw-8,ch*0.6,PH,5)+RC(xx+4,yy+ch*0.6+12,cw*0.6,5,B1,2.5)+(b.heart?`<circle cx="${xx+cw-10}" cy="${yy+14}" r="4" fill="${R}"/>`:"")}return[s,r*ch+(r-1)*g]},
+ row:(b,x,y,w)=>{const n=b.n||3,g=6,cw=(w-g*(n-1))/n,h=b.h||28;let s="";for(let i=0;i<n;i++)s+=RC(x+i*(cw+g),y,cw,h,PH,6);return[s,h]},
+ rows:(b,x,y,w)=>{const n=b.n||4;let s="";for(let i=0;i<n;i++)s+=RC(x,y+i*16,8,8,B1,2)+RC(x+14,y+i*16+1.5,(w-14)*(i%2?0.75:0.9),5,B2,2.5);return[s,n*16-8]},
+ tabs:(b,x,y,w)=>{const it=b.items,n=it?it.length:(b.n||3),g=6,cw=it?Math.min(Math.max(...it.map(tw))+20,(w-g*(n-1))/n):(w-g*(n-1))/n;let s="";for(let i=0;i<n;i++){const xx=x+i*(cw+g),pr=i===b.press,on=i===b.on;if(pr)goY=y+10;s+=RC(xx,y,cw,20,pr?R:on?MU:B2,10)+(it?T(xx+cw/2,y+10,it[i],{a:"middle",f:pr||on?"#fff":MU,b:pr,z:11,m:cw-8}):"")}return[s,20]},
+ dots:(b,x,y,w)=>{const n=b.n||5;let s="";for(let i=0;i<n;i++)s+=`<circle cx="${x+w/2+(i-(n-1)/2)*15}" cy="${y+4}" r="4" fill="${i===(b.on??0)?R:B1}"/>`;return[s,8]},
+ circles:(b,x,y,w)=>{const n=b.n||3;let s="";for(let i=0;i<n;i++){const cx=x+w*(i+0.5)/n;s+=`<circle cx="${cx}" cy="${y+16}" r="16" fill="${RL}"/><circle cx="${cx}" cy="${y+16}" r="4" fill="${R}"/>`}return[s+(b.t?T(x+w/2,y+44,b.t,{a:"middle"}):""),b.t?52:32]},
+ fan:(b,x,y,w)=>{const cw=b.big?48:22,ch=b.big?66:32,cx=b.t&&!b.big?x+w-cw*1.2:x+w/2;let s="";[-14,14,0].forEach(a=>{const ox=a?Math.sign(a)*cw*0.6:0;s+=`<g transform="rotate(${a} ${cx+ox} ${y+ch})">${RC(cx+ox-cw/2,y,cw,ch,"#fff",4,LN)}${b.big?RC(cx+ox-cw/2+4,y+4,cw-8,ch*0.55,PH,3):""}</g>`});if(!b.t)return[s,ch+4];return b.big?[s+T(cx,y+ch+18,b.t,{a:"middle"}),ch+26]:[s+T(x,y+ch/2,b.t,{m:w-cw*2.4-6}),ch+4]},
+ bars:(b,x,y,w)=>[RC(x+(b.c?w*0.15:0),y,w*0.7,9,B1,4.5)+RC(x+(b.c?w*0.25:0),y+16,w*0.5,6,B2,3),22],
+ info:(b,x,y,w)=>{let s=RC(x,y,w*0.55,8,B1,4);for(let i=0;i<5;i++)s+=`<circle cx="${x+4+i*10}" cy="${y+20}" r="3.5" fill="${i<3?R:PH}"/>`;return[s+(b.t?T(x+w,y+20,b.t,{a:"end",m:w-58}):"")+RC(x,y+32,w*0.9,5,B2,2.5)+RC(x,y+42,w*0.7,5,B2,2.5),47]},
+ map:(b,x,y,w)=>{const h=b.h||60;return[RC(x,y,w,h,"#e4ebe5",8)+`<path d="M${x} ${y+h*0.65} Q${x+w*0.33} ${y+h*0.35} ${x+w*0.58} ${y+h*0.7} T${x+w} ${y+h*0.55}" fill="none" stroke="#fff" stroke-width="4"/><circle cx="${x+w/2}" cy="${y+h/2}" r="7" fill="${MU}"/>`,h]},
+ icons:(b,x,y,w)=>{const n=b.items.length,cw=w/n,z=Math.min(15,cw-3);let s="",lab="";b.items.forEach((t,i)=>{const xx=x+i*cw+(cw-z)/2,pr=i===b.press,on=i===b.on;if(pr)goY=y+z/2;s+=RC(xx,y,z,z,pr?R:on?MU:"#fff",3,pr||on?null:B1);if(pr||on)lab=T(xx+z/2,y+z+9,t,{a:"middle",z:10,f:pr?R:"#2c2c2a",b:1})});return[s+lab,z+(lab?16:0)]},
+ chips:(b,x,y,w)=>{const c=b.c||3,g=4,cw=(w-g*(c-1))/c,ch=18;let s="";b.items.forEach((t,i)=>{const xx=x+(i%c)*(cw+g),yy=y+Math.floor(i/c)*(ch+g),pr=i===b.press,on=i===b.on;if(pr)goY=yy+ch/2;s+=RC(xx,yy,cw,ch,pr?R:on?RL:"#fff",5,pr?null:on?R:LN)+T(xx+cw/2,yy+ch/2,t,{a:"middle",z:10,f:pr?"#fff":on?"#8a0e17":MU,b:pr||on,m:cw-4})});const r=Math.ceil(b.items.length/c);return[s,r*ch+(r-1)*g]},
+ link:(b,x,y,w)=>[T(x+w,y+6,b.t,{a:"end",z:10,m:w}),12],
+ cols:(b,x,y,w)=>{const sw=b.w.reduce((a,c)=>a+c,0),g=10;let cx=x,mh=0,s="";b.items.forEach((col,i)=>{const cw=(w-g*(b.items.length-1))*b.w[i]/sw,[cs,ch]=stack(col,cx,y,cw);s+=cs;mh=Math.max(mh,ch);cx+=cw+g});return[s,mh]}};
+// 그 화면에만 있는 부품은 자료 쪽 const EX={이름:(b,x,y,w)=>[svg,높이]}로 더한다
+if(typeof EX!=="undefined")Object.assign(B,EX);
+function stack(bl,x,y,w){let s="",yy=y;bl.forEach(b=>{if(!B[b.k])throw new Error("모르는 부품 k: "+b.k);const [o,h]=B[b.k](b.h?{...b,h:Math.round(b.h*SC)}:b,x,yy,w);s+=o+(b.ch?`<rect x="${x-4}" y="${yy-4}" width="${w+8}" height="${h+8}" rx="6" fill="none" stroke="${R}" stroke-width="2"/>`:"");yy+=h+(b.gap??10)});return[s,yy-y-10]}// ch:1은 이번 단계에 바뀐 부품, 빨간 테두리
+function frame(sc,x,y,w,h){goY=null;let s=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="16" fill="#fff" stroke="${sc.side?"#b4b2a9":LN}" stroke-width="0.75"${sc.side?' stroke-dasharray="4 3"':""}/>`+T(x+12,y+18,sc.n,{f:"#2c2c2a",b:1,z:13,m:w-(sc.win?tw(sc.win)+46:24)})+(sc.win?RC(x+w-tw(sc.win)-28,y+8,tw(sc.win)+16,20,"#fff",10,"#888780")+T(x+w-tw(sc.win)/2-20,y+18,sc.win,{a:"middle",f:"#5f5e5a",z:11}):"")+`<line x1="${x}" y1="${y+36}" x2="${x+w}" y2="${y+36}" stroke="#eeebe6"/>`+stack(sc.b,x+PAD,y+48,w-2*PAD)[0];if(sc.side)s=s.replaceAll(R,"#888780").replaceAll(RL,"#f1efe8");return[s,goY]}
+const main=D.screens.filter(s=>!s.side),side=D.screens.filter(s=>s.side),need=sc=>Math.ceil(62+stack(sc.b,0,0,K.W-2*PAD)[1]);// 장 높이는 내용만큼, 한 줄은 가장 긴 장에 맞춘다
+const rh=[];main.forEach((sc,i)=>{const r=Math.floor(i/K.cols);rh[r]=Math.max(rh[r]||0,need(sc))});
+side.forEach((sc,j)=>{if(j%2)return;const r=Math.floor((main.length+j/2)/K.cols);rh[r]=Math.max(rh[r]||0,need(sc)+(side[j+1]?20+need(side[j+1]):0))});
+const ry=[Y0];rh.forEach((h,r)=>ry[r+1]=ry[r]+h+RG);
+const cell=i=>{const r=Math.floor(i/K.cols);return{x:X0+(i%K.cols)*(K.W+GX),y:ry[r],h:rh[r]}};
+let out="",ar="",P=[],maxY=0;
+main.forEach((sc,i)=>{const c=cell(i),[s,gy]=frame(sc,c.x,c.y,K.W,c.h);out+=s;P.push({...c,gy});const down=!D.alt&&i<main.length-1&&(i+1)%K.cols===0;// 화살표가 장 아래로 나가면 글을 그 왼쪽에 둔다
+if(D.step){const cx=c.x+K.W/2,m=K.W+8,nt=sc.note||"",sp=[...nt.matchAll(/ /g)].map(x=>x.index),cut=tw(nt)*11/12>m&&sp.length?sp.reduce((a,b)=>Math.abs(b-nt.length/2)<Math.abs(a-nt.length/2)?b:a):-1,ls=cut<0?[nt]:[nt.slice(0,cut),nt.slice(cut+1)];// 장 폭을 넘는 설명은 가운데 띄어쓰기에서 두 줄로
+ out+=T(cx,c.y+c.h+16,`${i+1}. ${sc.t||sc.n}`,{a:"middle",b:1,f:INK,z:13,m})+ls.map((l,j)=>T(cx,c.y+c.h+36+j*16,l,{a:"middle",f:"var(--text-secondary,#5f5e5a)",z:11,m})).join("");maxY=Math.max(maxY,c.y+c.h+48+(ls.length-1)*16);return}
+if(sc.note){const w=tw(sc.note),cx=c.x+K.W/2,nx=Math.max(X0,Math.min(down?cx-16-w:cx-w/2,VW-X0-w));out+=T(nx,c.y+c.h+16,sc.note,{f:"var(--text-secondary,#5f5e5a)",m:VW-2*X0})}maxY=Math.max(maxY,c.y+c.h+(sc.note?28:0))});
+side.forEach((sc,j)=>{const c=cell(main.length+Math.floor(j/2)),y=j%2?c.y+need(side[j-1])+20:c.y,h=need(sc);if(!j&&D.sideCap){const e=c.x+tw(D.sideCap)>VW-X0;out+=T(e?c.x+K.W:c.x,c.y-14,D.sideCap,{a:e?"end":"start",f:"var(--text-secondary,#5f5e5a)"})}out+=frame(sc,c.x,y,K.W,h)[0];maxY=Math.max(maxY,y+h)});
+const badge=(x,y,n)=>`<circle cx="${x}" cy="${y}" r="11" fill="${R}"/>`+T(x,y,n,{a:"middle",f:"#fff",b:1});
+for(let i=0;i<(D.alt?0:P.length-1);i++){// 안을 나란히 놓을 때(alt:1)는 차례가 아니라서 연결하지 않는다
+const a=P[i],b=P[i+1];if(b.y===a.y){const y=a.gy??a.y+a.h/2;ar+=`<line x1="${a.x+K.W+2}" y1="${y}" x2="${b.x-4}" y2="${y}" stroke="${INK}" stroke-width="2.5" marker-end="url(#zfa)"/>`+badge(a.x+K.W+GX/2,y,i+1)}else if(b.x===a.x){const x=a.x+K.W/2;ar+=`<line x1="${x}" y1="${a.y+a.h+2}" x2="${x}" y2="${b.y-4}" stroke="${INK}" stroke-width="2.5" marker-end="url(#zfa)"/>`+badge(x,a.y+a.h+RG/2,i+1)}else{const my=a.y+a.h+RG/2,sx=a.x+K.W/2+16,tx=b.x+K.W/2-48;ar+=`<path d="M${sx} ${a.y+a.h+2} V${my} H${tx} V${b.y-4}" fill="none" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#zfa)"/>`+badge((sx+tx)/2,my,i+1)}}
+const ly=maxY+26,LG=[];let lg="",lx=X0;
+if(!D.alt)LG.push({s:(x,y)=>`<circle cx="${x+8}" cy="${y}" r="8" fill="${R}"/>`,w:16,t:U.tap});
+const changed=bl=>bl.some(b=>(b.on===1&&!b.items)||(b.k==="cols"&&b.items.some(changed)));// 목록 없는 칸에 on:1이 있으면 범례를 붙인다
+if(D.screens.some(s=>changed(s.b)))LG.push({s:(x,y)=>RC(x,y-8,22,16,RL,4,R),w:22,t:U.chg});
+(D.legend||[]).forEach(g=>LG.push(g));// 프로젝트 기호는 자료의 legend:[{s:(x,y)=>svg, w:기호폭, t:"이름"}]
+LG.forEach(g=>{lg+=g.s(lx,ly)+T(lx+g.w+6,ly,g.t,{f:"var(--text-secondary,#5f5e5a)"});lx+=g.w+24+tw(g.t)});
+const DEF=`<defs><marker id="zfa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>`;
+// 단계 넘기기의 설명(note)은 한 장에 한 문장 40자까지다
+const LONG=D.step?main.map((s,i)=>!s.note||s.note.length>40||(s.note.match(/[.!?](\s|$)/g)||[]).length>1?i+1:0).filter(Boolean):[];
+if(D.step&&typeof window==="undefined"&&LONG.length){console.error("설명이 없거나 한 문장 40자를 넘는 장:",LONG.join(", "));process.exit(1)}
+if(D.step&&typeof window!=="undefined"){const btn=`min-height:44px;padding:0 16px;border-radius:var(--radius,8px);border:1px solid ${LN};background:var(--surface-2,#f1efe8);color:${INK};font-size:14px;cursor:pointer`;
+ document.getElementById("zf").innerHTML=`<div style="display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start"><div id="zf-pic"></div><div style="flex:1;min-width:200px"><div id="zf-txt" aria-live="polite"></div><div style="display:flex;gap:8px;align-items:center;margin-top:14px"><button type="button" id="zf-pv" style="${btn}">${esc(U.prev)}</button><button type="button" id="zf-nx" style="${btn}">${esc(U.next)}</button><span id="zf-ct" style="font-size:13px;color:${MU}"></span></div></div></div><svg width="${lx}" viewBox="0 ${ly-12} ${lx} 24" style="max-width:100%;height:auto;display:block;margin-top:8px">${lg}</svg>`;
+ let i=0;const $=id=>document.getElementById(id),go=d=>{i+=d;const p=P[i],sc=main[i],bad=LONG.includes(i+1);$("zf-pic").innerHTML=`<svg width="${K.W+8}" viewBox="${p.x-4} ${p.y-4} ${K.W+8} ${p.h+8}" style="max-width:100%;height:auto" role="img" aria-label="${esc(`${U.step} ${i+1}: ${sc.t||sc.n}`)}">${DEF}${out}</svg>`;
+  $("zf-txt").innerHTML=`<h3 style="margin:0 0 8px;font-size:17px;color:${INK}">${i+1}. ${esc(sc.t||sc.n)}</h3><p style="margin:0;font-size:15px;line-height:1.6;color:${bad?R:MU}">${esc((bad?U.long:"")+(sc.note||""))}</p>`;$("zf-ct").textContent=`${i+1} / ${main.length}`;$("zf-pv").disabled=!i;$("zf-nx").disabled=i===main.length-1};
+ $("zf-pv").onclick=()=>go(-1);$("zf-nx").onclick=()=>go(1);go(0)}
+else document.getElementById("zf").innerHTML=`<svg width="${VW}" viewBox="0 0 ${VW} ${ly+20}" style="max-width:100%;height:auto" role="img"><title>${esc(D.name+(D.alt?"":U.flow))}</title><desc>${esc(D.step?U.dStep:D.alt?U.dAlt:U.dFlow)}</desc>${DEF}${out}${ar}${lg}</svg>`;
+</script>
